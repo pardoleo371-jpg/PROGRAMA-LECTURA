@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Principito - Juegos</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #fdf6e3; }
+    h1 { color: #d17b00; }
+    .sopa { display: grid; grid-template-columns: repeat(10, 30px); gap: 5px; justify-content: center; }
+    .sopa div { border: 1px solid #ccc; padding: 5px; }
+    .memorama { display: grid; grid-template-columns: repeat(4, 80px); gap: 10px; justify-content: center; margin-top: 20px; }
+    .card { width: 80px; height: 80px; background: #eee; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>🌟 El Principito 🌟</h1>
+  <p>Bienvenido a la página de juegos inspirados en el libro.</p>
+
+  <h2>Sopa de Letras</h2>
+  <div class="sopa">
+    <!-- Ejemplo de sopa de letras -->
+    <div>P</div><div>R</div><div>I</div><div>N</div><div>C</div><div>I</div><div>P</div><div>I</div><div>T</div><div>O</div>
+    <div>A</div><div>V</div><div>E</div><div>N</div><div>T</div><div>U</div><div>R</div><div>A</div><div>S</div><div>X</div>
+    <!-- Puedes seguir llenando con letras -->
+  </div>
+  <p>Palabras a encontrar: Principito, Rosa, Zorro, Estrella</p>
+
+  <h2>Memorama</h2>
+  <div class="memorama">
+    <div class="card">🌹</div>
+    <div class="card">🌹</div>
+    <div class="card">🦊</div>
+    <div class="card">🦊</div>
+    <div class="card">⭐</div>
+    <div class="card">⭐</div>
+    <div class="card">👑</div>
+    <div class="card">👑</div>
+  </div>
+
+  <script>
+    // Ejemplo simple de memorama
+    const cards = document.querySelectorAll('.card');
+    let flipped = [];
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        if(flipped.length < 2 && !flipped.includes(card)) {
+          card.style.background = "#fff";
+          flipped.push(card);
+          if(flipped.length === 2) {
+            setTimeout(() => {
+              if(flipped[0].textContent !== flipped[1].textContent) {
+                flipped[0].style.background = "#eee";
+                flipped[1].style.background = "#eee";
+              }
+              flipped = [];
+            }, 1000);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
