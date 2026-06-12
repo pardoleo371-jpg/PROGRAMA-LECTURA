@@ -1,64 +1,548 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>El Principito - Juegos</title>
-  <style>
-    body { font-family: Arial, sans-serif; text-align: center; background: #fdf6e3; }
-    h1 { color: #d17b00; }
-    .sopa { display: grid; grid-template-columns: repeat(10, 30px); gap: 5px; justify-content: center; }
-    .sopa div { border: 1px solid #ccc; padding: 5px; }
-    .memorama { display: grid; grid-template-columns: repeat(4, 80px); gap: 10px; justify-content: center; margin-top: 20px; }
-    .card { width: 80px; height: 80px; background: #eee; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>El Principito | Sopa de Letras + Memorama + Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5e6d3 0%, #f0d9b5 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: #8B4513;
+            text-shadow: 3px 3px 0 #FFD700;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #5a3a1a;
+            font-style: italic;
+        }
+
+        /* Sección de datos del libro */
+        .datos-section {
+            background: rgba(255, 248, 235, 0.95);
+            border-radius: 40px;
+            padding: 25px 30px;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 2px solid #FFD700;
+        }
+
+        .datos-section h2 {
+            color: #8B4513;
+            border-left: 6px solid #FFD700;
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+
+        .datos-grid {
+            display: flex;
+flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-between;
+        }
+
+        .dato-card {
+            flex: 1;
+            min-width: 200px;
+            background: #fff5e6;
+            padding: 15px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+        }
+
+        .dato-card h3 {
+            color: #D2691E;
+            margin-bottom: 8px;
+        }
+
+        /* Grid de juegos */
+        .juegos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        /* Tarjetas de juegos */
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 35px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border: 1px solid #FFD700;
+        }
+
+        .game-card h2 {
+            text-align: center;
+            color: #8B4513;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        /* SOPA DE LETRAS */
+        .sopa-container {
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .sopa-grid {
+            display: inline-grid;
+            grid-template-columns: repeat(10, 45px);
+            background: #fff8f0;
+            padding: 10px;
+            border-radius: 20px;
+            gap: 2px;
+        }
+
+        .sopa-cell {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: #fdf8ed;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #e0c8a0;
+        }
+
+        .sopa-cell.selected {
+            background: #FFD700;
+            transform: scale(0.95);
+        }
+
+        .palabras-lista {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .palabra-item {
+            background: #f0e0c0;
+            padding: 5px 15px;
+            border-radius: 25px;
+            font-weight: bold;
+            color: #5a3a1a;
+        }
+
+        .palabra-item.encontrada {
+            background: #4CAF50;
+            color: white;
+            text-decoration: line-through;
+        }
+
+        /* MEMORAMA */
+        .memorama-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .memory-card {
+            aspect-ratio: 1 / 1;
+            background: linear-gradient(145deg, #FFD700, #FFA500);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            transform-style: preserve-3d;
+        }
+
+        .memory-card.flipped {
+            background: white;
+            box-shadow: inset 0 0 0 2px #FFD700;
+        }
+
+        .memory-card.matched {
+            visibility: hidden;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* QUIZ */
+        .quiz-pregunta {
+            background: #f9efdf;
+            padding: 20px;
+            border-radius: 25px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-opciones {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .quiz-opcion {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            border: 2px solid #e0c8a0;
+            transition: 0.2s;
+        }
+
+        .quiz-opcion:hover {
+            background: #FFD700;
+            border-color: #8B4513;
+        }
+
+        .quiz-opcion.selected {
+            background: #4CAF50;
+            color: white;
+            border-color: #2E7D32;
+        }
+
+        .quiz-resultado {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .btn-reset {
+            background: #8B4513;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #5a3a1a;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1050px) {
+            .juegos-grid {
+                grid-template-columns: 1fr;
+            }
+            .sopa-grid {
+                grid-template-columns: repeat(10, 35px);
+            }
+            .sopa-cell {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+            .memorama-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
 </head>
 <body>
-  <h1>🌟 El Principito 🌟</h1>
-  <p>Bienvenido a la página de juegos inspirados en el libro.</p>
+<div class="container">
+    <header class="header">
+        <h1>🌟 El Principito 🌟</h1>
+        <p>"Lo esencial es invisible a los ojos"</p>
+    </header>
 
-  <h2>Sopa de Letras</h2>
-  <div class="sopa">
-    <!-- Ejemplo de sopa de letras -->
-    <div>P</div><div>R</div><div>I</div><div>N</div><div>C</div><div>I</div><div>P</div><div>I</div><div>T</div><div>O</div>
-    <div>A</div><div>V</div><div>E</div><div>N</div><div>T</div><div>U</div><div>R</div><div>A</div><div>S</div><div>X</div>
-    <!-- Puedes seguir llenando con letras -->
-  </div>
-  <p>Palabras a encontrar: Principito, Rosa, Zorro, Estrella</p>
+    <!-- DATOS DEL LIBRO -->
+    <section class="datos-section">
+        <h2>📖 Datos sobre el libro</h2>
+        <div class="datos-grid">
+            <div class="dato-card"><h3>✍️ Autor</h3><p>Antoine de Saint-Exupéry</p></div>
+            <div class="dato-card"><h3>📅 Año</h3><p>1943</p></div>
+            <div class="dato-card"><h3>🌍 Idioma</h3><p>Francés (traducido a +300 idiomas)</p></div>
+            <div class="dato-card"><h3>⭐ Personajes</h3><p>Principito, Zorro, Rosa, Aviador, Rey, Farolero...</p></div>
+            <div class="dato-card"><h3>💬 Frase clave</h3><p>"Solo con el corazón se ve bien"</p></div>
+        </div>
+    </section>
 
-  <h2>Memorama</h2>
-  <div class="memorama">
-    <div class="card">🌹</div>
-    <div class="card">🌹</div>
-    <div class="card">🦊</div>
-    <div class="card">🦊</div>
-    <div class="card">⭐</div>
-    <div class="card">⭐</div>
-    <div class="card">👑</div>
-    <div class="card">👑</div>
-  </div>
+    <!-- JUEGOS: SOPA + MEMORAMA + QUIZ -->
+    <div class="juegos-grid">
+        <!-- SOPA DE LETRAS -->
+        <div class="game-card">
+            <h2>🔍 Sopa de Letras</h2>
+            <div class="sopa-container">
+                <div id="sopaGrid" class="sopa-grid"></div>
+            </div>
+            <div class="palabras-lista" id="palabrasLista"></div>
+            <button class="btn-reset" id="resetSopa">🔄 Reiniciar Sopa</button>
+        </div>
 
-  <script>
-    // Ejemplo simple de memorama
-    const cards = document.querySelectorAll('.card');
-    let flipped = [];
-    cards.forEach(card => {
-      card.addEventListener('click', () => {
-        if(flipped.length < 2 && !flipped.includes(card)) {
-          card.style.background = "#fff";
-          flipped.push(card);
-          if(flipped.length === 2) {
-            setTimeout(() => {
-              if(flipped[0].textContent !== flipped[1].textContent) {
-                flipped[0].style.background = "#eee";
-                flipped[1].style.background = "#eee";
-              }
-              flipped = [];
-            }, 1000);
-          }
+        <!-- MEMORAMA -->
+        <div class="game-card">
+            <h2>🃏 Memorama del Principito</h2>
+            <div id="memoramaGrid" class="memorama-grid"></div>
+            <p style="text-align:center" id="memoramaMsg">🔎 Encuentra las parejas</p>
+            <button class="btn-reset" id="resetMemorama">🔄 Nuevo Juego</button>
+        </div>
+
+        <!-- QUIZ -->
+        <div class="game-card">
+            <h2>❓ Quiz - ¿Cuánto sabes?</h2>
+            <div id="quizContainer"></div>
+            <button class="btn-reset" id="resetQuiz">🔄 Reiniciar Quiz</button>
+        </div>
+    </div>
+    <footer>
+        🌹 Programa de lectura "El Principito" - Actividades interactivas 🌹<br>
+        Sopa de letras, Memorama y Quiz para aprender divirtiéndote
+    </footer>
+</div>
+
+<script>
+    // ==================== SOPA DE LETRAS ====================
+    const palabras = ["PRINCIPITO", "ZORRO", "ROSA", "ASTEROIDE", "AVIADOR", "CORDERO"];
+    const sopaData = [
+        ['P','R','I','N','C','I','P','I','T','O'],
+        ['Z','O','R','R','O','X','A','B','C','D'],
+        ['R','O','S','A','M','E','L','F','G','H'],
+        ['A','S','T','E','R','O','I','D','E','J'],
+        ['V','I','A','J','E','K','L','M','N','O'],
+        ['A','V','I','A','D','O','R','P','Q','R'],
+        ['C','O','R','D','E','R','O','S','T','U'],
+        ['B','A','O','B','A','B','W','X','Y','Z'],
+        ['F','A','R','O','L','E','R','O','A','B'],
+        ['E','S','T','R','E','L','L','A','C','D']
+    ];
+    
+    let palabrasEncontradas = new Array(palabras.length).fill(false);
+    let selectedCells = [];
+
+    function renderSopa() {
+        const grid = document.getElementById('sopaGrid');
+        grid.innerHTML = '';
+        for(let i=0; i<10; i++) {
+            for(let j=0; j<10; j++) {
+                const cell = document.createElement('div');
+                cell.className = 'sopa-cell';
+                cell.textContent = sopaData[i][j];
+                cell.dataset.row = i;
+                cell.dataset.col = j;
+                cell.onclick = () => selectCell(i,j);
+                grid.appendChild(cell);
+            }
         }
-      });
-    });
-  </script>
+        const listaDiv = document.getElementById('palabrasLista');
+        listaDiv.innerHTML = palabras.map((p, idx) => 
+            `<div class="palabra-item ${palabrasEncontradas[idx] ? 'encontrada' : ''}" data-idx="${idx}">${p}</div>`
+        ).join('');
+    }
+
+    function selectCell(row, col) {
+        const already = selectedCells.some(c => c.row === row && c.col === col);
+        if(already) return;
+        selectedCells.push({row,col});
+        highlightSelected();
+        checkWord();
+    }
+
+    function highlightSelected() {
+        const cells = document.querySelectorAll('.sopa-cell');
+        cells.forEach(cell => cell.classList.remove('selected'));
+        selectedCells.forEach(({row,col}) => {
+            const idx = row*10 + col;
+            if(cells[idx]) cells[idx].classList.add('selected');
+        });
+    }
+
+    function checkWord() {
+        if(selectedCells.length < 3) return;
+        let wordFormed = selectedCells.map(c => sopaData[c.row][c.col]).join('');
+        let foundIdx = -1;
+        for(let i=0; i<palabras.length; i++) {
+            if(!palabrasEncontradas[i] && palabras[i] === wordFormed) {
+                foundIdx = i;
+                break;
+            }
+        }
+        if(foundIdx !== -1) {
+            palabrasEncontradas[foundIdx] = true;
+            alert(`🎉 Encontraste: ${palabras[foundIdx]}!`);
+            renderSopa();
+            selectedCells = [];
+        } else if(selectedCells.length > 10) {
+            selectedCells = [];
+            highlightSelected();
+        }
+    }
+
+    document.getElementById('resetSopa').onclick = () => {
+        palabrasEncontradas.fill(false);
+        selectedCells = [];
+        renderSopa();
+    };
+
+    // ==================== MEMORAMA ====================
+    const memIcons = ['🌹','🦊','⭐','👑','🐑','✈️','🌍','🗿'];
+    let memCards = [...memIcons, ...memIcons];
+    let shuffledCards = [];
+    let flippedIndexes = [];
+    let locked = false;
+    let matched = new Array(16).fill(false);
+
+    function shuffleArray(arr) {
+        for(let i=arr.length-1; i>0; i--) {
+            const j = Math.floor(Math.random()*(i+1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initMemorama() {
+        shuffledCards = shuffleArray([...memCards]);
+        matched.fill(false);
+        flippedIndexes = [];
+        locked = false;
+        renderMemorama();
+    }
+
+    function renderMemorama() {
+        const grid = document.getElementById('memoramaGrid');
+        grid.innerHTML = '';
+        for(let i=0; i<16; i++) {
+            const card = document.createElement('div');
+            card.className = 'memory-card';
+            if(matched[i]) card.classList.add('matched');
+            else if(flippedIndexes.includes(i)) card.classList.add('flipped');
+            
+            let content = '';
+            if(flippedIndexes.includes(i) || matched[i]) content = shuffledCards[i];
+            else content = '❓';
+            card.textContent = content;
+            card.onclick = () => flipCard(i);
+            grid.appendChild(card);
+        }
+        const allMatched = matched.every(v => v === true);
+        if(allMatched) document.getElementById('memoramaMsg').innerHTML = '🎉 ¡Felicidades! Memorama completado 🎉';
+        else document.getElementById('memoramaMsg').innerHTML = '🔎 Encuentra las parejas';
+    }
+
+    function flipCard(idx) {
+        if(locked) return;
+        if(matched[idx]) return;
+        if(flippedIndexes.includes(idx)) return;
+        if(flippedIndexes.length === 2) return;
+        flippedIndexes.push(idx);
+        renderMemorama();
+        if(flippedIndexes.length === 2) {
+            locked = true;
+            setTimeout(() => {
+                const i1 = flippedIndexes[0];
+                const i2 = flippedIndexes[1];
+                if(shuffledCards[i1] === shuffledCards[i2]) {
+                    matched[i1] = true;
+                    matched[i2] = true;
+                }
+                flippedIndexes = [];
+                locked = false;
+                renderMemorama();
+            }, 800);
+        }
+    }
+
+    document.getElementById('resetMemorama').onclick = () => initMemorama();
+
+    // ==================== QUIZ ====================
+    const preguntas = [
+        { pregunta: "¿Quién escribió El Principito?", opciones: ["Charles Perrault", "Antoine de Saint-Exupéry", "J.K. Rowling", "Mark Twain"], correcta: 1 },
+        { pregunta: "¿Qué planeta habita el Principito?", opciones: ["Asteroide B-612", "Tierra", "Marte", "Saturno"], correcta: 0 },
+        { pregunta: "¿Qué animal le enseña al Principito el secreto de la amistad?", opciones: ["Cordero", "Serpiente", "Zorro", "Pájaro"], correcta: 2 },
+        { pregunta: "¿Qué representa la rosa en el libro?", opciones: ["El amor y la unicidad", "La vanidad", "La naturaleza", "La tristeza"], correcta: 0 },
+        { pregunta: "¿Qué profesión tiene el narrador?", opciones: ["Marinero", "Astronauta", "Aviador", "Rey"], correcta: 2 }
+    ];
+    let userAnswers = new Array(preguntas.length).fill(null);
+    let quizSubmitted = false;
+
+    function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        if(!container) return;
+        let html = '';
+        preguntas.forEach((q, idx) => {
+            html += `<div class="quiz-pregunta"><strong>${idx+1}. ${q.pregunta}</strong><div class="quiz-opciones">`;
+            q.opciones.forEach((opt, optIdx) => {
+                const isSelected = (userAnswers[idx] === optIdx);
+                html += `<div class="quiz-opcion ${isSelected ? 'selected' : ''}" data-q="${idx}" data-opt="${optIdx}">${opt}</div>`;
+            });
+            html += `</div></div>`;
+        });
+        html += `<div class="quiz-resultado" id="quizResultado"></div>`;
+        container.innerHTML = html;
+        
+        document.querySelectorAll('.quiz-opcion').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if(quizSubmitted) return;
+                const qIdx = parseInt(el.dataset.q);
+                const optIdx = parseInt(el.dataset.opt);
+                userAnswers[qIdx] = optIdx;
+                renderQuiz();
+            });
+        });
+        
+        if(quizSubmitted) calificarQuiz();
+        else document.getElementById('quizResultado').innerHTML = '<button class="btn-reset" id="btnCalificarQuiz">✅ Calificar Quiz</button>';
+        
+        const btnCalif = document.getElementById('btnCalificarQuiz');
+        if(btnCalif && !quizSubmitted) btnCalif.onclick = () => { quizSubmitted = true; renderQuiz(); };
+    }
+    
+    function calificarQuiz() {
+        let score = 0;
+        preguntas.forEach((q, idx) => {
+            if(userAnswers[idx] === q.correcta) score++;
+        });
+        const resultadoDiv = document.getElementById('quizResultado');
+        resultadoDiv.innerHTML = `<span style="background:#FFD700; padding:10px; border-radius:30px;">🎯 Puntaje: ${score}/${preguntas.length} - ${score===preguntas.length ? "¡Experto del Principito! 🌟" : "¡Sigue leyendo! 📖"}</span>`;
+    }
+    
+    document.getElementById('resetQuiz').onclick = () => {
+        userAnswers.fill(null);
+        quizSubmitted = false;
+        renderQuiz();
+    };
+
+    // INICIAR TODO
+    renderSopa();
+    initMemorama();
+    renderQuiz();
+</script>
 </body>
 </html>
